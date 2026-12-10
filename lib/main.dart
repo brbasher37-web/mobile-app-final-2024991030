@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'screens/home_screen.dart';
 import 'screens/search_screen.dart';
@@ -14,12 +14,10 @@ class RecipeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Recipe Explorer', // your app name
+      title: 'Recipe Explorer',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepOrange,
-        ), // your color
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
         useMaterial3: true,
       ),
       home: const MainScreen(),
@@ -27,7 +25,6 @@ class RecipeApp extends StatelessWidget {
   }
 }
 
-// Holds the bottom navigation bar and switches between the 3 tabs
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
