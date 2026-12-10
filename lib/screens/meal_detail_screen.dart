@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../models/meal.dart';
+import '../services/favorites_storage.dart';
 import '../services/meal_api.dart';
 import '../widgets/error_view.dart';
 
@@ -15,18 +16,61 @@ class MealDetailScreen extends StatefulWidget {
 
 class _MealDetailScreenState extends State<MealDetailScreen> {
   final MealApi _api = MealApi();
+  final FavoritesStorage _storage = FavoritesStorage();
   late Future<Meal?> _future;
+
+  Meal? _meal;
+  bool _isFavorite = false;
 
   @override
   void initState() {
     super.initState();
-    _future = _api.fetchMealById(widget.mealId);
+    _future = _loadMeal();
+  }
+
+  // Loads the meal and checks if it is already a favorite
+  Future<Meal?> _loadMeal() async {
+    final meal = await _api.fetchMealById(widget.mealId);
+    if (meal != null) {
+      final favorite = await _storage.isFavorite(meal.id);
+      if (mounted) {
+        setState(() {
+          _meal = meal;
+          _isFavorite = favorite;
+        });
+      }
+    }
+    return meal;
   }
 
   void _retry() {
     setState(() {
-      _future = _api.fetchMealById(widget.mealId);
+      _future = _loadMeal();
     });
+  }
+
+  Future<void> _toggleFavorite() async {
+    final meal = _meal;
+    if (meal == null) return;
+
+    if (_isFavorite) {
+      await _storage.removeFavorite(meal.id);
+    } else {
+      await _storage.addFavorite(meal);
+    }
+    if (!mounted) return;
+
+    setState(() {
+      _isFavorite = !_isFavorite;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          _isFavorite ? 'Added to favorites' : 'Removed from favorites',
+        ),
+        duration: const Duration(seconds: 1),
+      ),
+    );
   }
 
   @override
@@ -34,7 +78,14 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Recipe'),
-        // The favorite (heart) button will be added here in Block 4
+        actions: [
+          if (_meal != null)
+            IconButton(
+              icon: Icon(_isFavorite ? Icons.favorite : Icons.favorite_border),
+              color: Colors.red,
+              onPressed: _toggleFavorite,
+            ),
+        ],
       ),
       body: FutureBuilder<Meal?>(
         future: _future,
