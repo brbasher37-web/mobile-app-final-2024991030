@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/category.dart';
 import '../services/meal_api.dart';
 import '../widgets/error_view.dart';
+import 'about_screen.dart';
 import 'meal_list_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -32,8 +33,19 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Recipe Explorer'), // your app name
-        // The About button will be added here in Block 4
+        title: const Text('Recipe Explorer'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            tooltip: 'About',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AboutScreen()),
+              );
+            },
+          ),
+        ],
       ),
       body: FutureBuilder<List<Category>>(
         future: _future,
