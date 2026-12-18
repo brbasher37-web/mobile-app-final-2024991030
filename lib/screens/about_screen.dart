@@ -33,7 +33,7 @@ class AboutScreen extends StatelessWidget {
               const Divider(),
               const SizedBox(height: 16),
               Text(
-                'Recipe Explorer',
+                'RannaGhor',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const Text('Version 1.0.0'),
